@@ -1,0 +1,23 @@
+<group name ="local,syslog,audit,">
+
+  <!--
+    Rule 100600 - SSH Authorized Keys Persistence (T1098.004)
+    Detects write/attribute changes to a user's ~/.ssh/authorized_keys file,
+    indicating an attacker may be planting an SSH public key for stealthy,
+    password-independent backdoor access (persistence)
+
+  DEPENDENCY: Requires an auditd watch on the authorized_keys file:
+    -w /home/<user>/.ssh/authorized_keys -p wa -k ssh_key_persistence
+  and Wazuh configured to read /var/log/audit/audit.log (log_format: audit).
+  -->
+  <rule id="100600" level="12">
+    <if_sid>80700</if_sid>
+    <field name="audit.key">ssh_key_persistence</field>
+    <description>SSH key persistence: authorized_keys modified (possible backdoor key injection)</description>
+    <mitre>
+      <id>T1098.004</id>
+    </mitre>
+    <group>persistence,pci_dss_10.2.7,</group>
+  </rule>
+
+</group>
